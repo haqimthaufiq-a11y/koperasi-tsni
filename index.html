@@ -954,13 +954,36 @@
       { id: "e8", name: "Buku kerja Pendidikan Seni Visual Tingkatan 4", type: "normal", price: 13.90, defaultQty: 1 }
     ];
 
+    const STORAGE_KEY = "koperasi_tsni_session_log_v1";
+
     let activeTingkatan = 1;
     let state = {};
     let extraCounter = 0;
     let currentTotalPrice = 0;
     let currentSoldItems = [];
     let currentSaleRecorded = false;
-    let sessionLog = { count: 0, total: 0, soldItems: {} };
+    let sessionLog = loadSessionLog();
+
+    function loadSessionLog() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            count: Number(parsed.count) || 0,
+            total: Number(parsed.total) || 0,
+            soldItems: parsed.soldItems && typeof parsed.soldItems === "object" ? parsed.soldItems : {}
+          };
+        }
+      } catch (err) {}
+      return { count: 0, total: 0, soldItems: {} };
+    }
+
+    function saveSessionLog() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionLog));
+      } catch (err) {}
+    }
 
     function getSizePrice(item, size) {
       return size === "2XL ke atas" ? item.priceLarge : item.priceSmall;
@@ -1022,6 +1045,7 @@
 
     function confirmResetLog() {
       sessionLog = { count: 0, total: 0, soldItems: {} };
+      saveSessionLog();
       updateSessionLogUI();
       closeResetModal();
     }
@@ -1041,6 +1065,7 @@
       });
 
       currentSaleRecorded = true;
+      saveSessionLog();
       updateSessionLogUI();
 
       const btn = document.getElementById("btn-record-sale");
@@ -1547,6 +1572,9 @@
       document.getElementById("screen-select").classList.remove("hidden");
       window.scrollTo(0, 0);
     }
+
+    // Muat paparan log yang tersimpan sebaik halaman dibuka
+    updateSessionLogUI();
   </script>
 </body>
 </html>
