@@ -54,6 +54,27 @@
     }
 
     /* Skrin 1: Pilih Set Tingkatan */
+    .select-header-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .btn-settings {
+      background: #f1f5f9;
+      color: #1e3a8a;
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-settings:hover {
+      background: #e2e8f0;
+    }
+
     .btn-tingkatan {
       display: block;
       width: 100%;
@@ -96,17 +117,148 @@
       gap: 10px;
       font-size: 0.9rem;
       color: #1e293b;
-      margin-bottom: 8px;
+    }
+
+    .session-log-note {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-top: 8px;
+    }
+
+    /* Skrin Settings & Ringkasan Barang Terjual */
+    .settings-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .settings-card-title {
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .settings-desc {
+      font-size: 0.86rem;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
+
+    .sold-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .sold-table th, .sold-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .sold-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .sold-table th:last-child, .sold-table td:last-child {
+      text-align: right;
+    }
+
+    .sold-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .danger-card {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .danger-title {
+      color: #991b1b;
     }
 
     .btn-reset-log {
       background: #dc2626;
       color: #fff;
       border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.82rem;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-log:hover {
+      background: #b91c1c;
+    }
+
+    /* Modal Pengesahan Reset Log */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 390px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 6px 0;
+      font-size: 1.08rem;
+      color: #111827;
+    }
+
+    .modal-text {
+      margin: 0 0 16px 0;
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-modal-cancel {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -527,6 +679,10 @@
 
   <!-- SKRIN 1: PILIH SET TINGKATAN -->
   <div class="container" id="screen-select">
+    <div class="select-header-actions">
+      <button type="button" class="btn-settings" onclick="openSettings()">⚙️ Settings</button>
+    </div>
+
     <img
       id="school-logo"
       class="school-logo hidden"
@@ -552,7 +708,60 @@
         <span>Transaksi Direkod: <strong><span id="log-count">0</span></strong></span>
         <span>Kutipan Terkumpul: <strong>RM <span id="log-total">0.00</span></strong></span>
       </div>
-      <button type="button" class="btn-reset-log" onclick="resetSessionLog()">Reset Log</button>
+      <div class="session-log-note">
+        Ringkasan barang terjual &amp; reset log ada di dalam <strong>Settings</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- SKRIN SETTINGS: RINGKASAN BARANG TERJUAL & RESET LOG -->
+  <div class="container hidden" id="screen-settings">
+    <div class="top-bar">
+      <h2>Settings Kaunter</h2>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-card-title">Ringkasan Barang Terjual (Sesi Semasa)</div>
+      <p class="settings-desc">
+        Jumlah unit terjual berdasarkan rekod jualan sahaja (tanpa memerlukan data stok awal).
+      </p>
+      <table class="sold-table">
+        <thead>
+          <tr>
+            <th>Nama Barang</th>
+            <th>Terjual</th>
+          </tr>
+        </thead>
+        <tbody id="sold-summary-body">
+          <tr>
+            <td colspan="2" style="color:#64748b; text-align:center;">Belum ada barang terjual dalam sesi ini.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="settings-card danger-card">
+      <div class="settings-card-title danger-title">Reset Log Sesi Kaunter</div>
+      <p class="settings-desc">
+        Memadam transaksi direkod, kutipan terkumpul, dan senarai barang terjual sesi semasa.
+      </p>
+      <button type="button" class="btn-reset-log" onclick="openResetModal()">Reset Log</button>
+    </div>
+
+    <button type="button" class="btn-back" onclick="goBack()">Kembali ke Menu Utama</button>
+  </div>
+
+  <!-- MODAL PENGESAHAN RESET LOG -->
+  <div id="reset-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 class="modal-title">Anda yakin mahu reset log?</h3>
+      <p class="modal-text">
+        Semua rekod log sesi kaunter dan kiraan barang terjual semasa akan ditetapkan semula ke 0.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeResetModal()">Batal</button>
+        <button type="button" class="btn-modal-confirm" onclick="confirmResetLog()">Ya, Reset Log</button>
+      </div>
     </div>
   </div>
 
@@ -749,16 +958,72 @@
     let state = {};
     let extraCounter = 0;
     let currentTotalPrice = 0;
+    let currentSoldItems = [];
     let currentSaleRecorded = false;
-    let sessionLog = { count: 0, total: 0 };
+    let sessionLog = { count: 0, total: 0, soldItems: {} };
 
     function getSizePrice(item, size) {
       return size === "2XL ke atas" ? item.priceLarge : item.priceSmall;
     }
 
+    function addSoldQty(itemName, qty) {
+      const cleanName = (itemName || "").trim();
+      const addVal = parseInt(qty, 10) || 0;
+      if (!cleanName || addVal <= 0) return;
+      sessionLog.soldItems[cleanName] = (sessionLog.soldItems[cleanName] || 0) + addVal;
+    }
+
+    function renderSoldSummary() {
+      const tbody = document.getElementById("sold-summary-body");
+      const soldMap = sessionLog.soldItems || {};
+      const entries = Object.entries(soldMap)
+        .filter(([, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="2" style="color:#64748b; text-align:center;">Belum ada barang terjual dalam sesi ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([name, count]) => `
+        <tr>
+          <td>${escapeHtml(name)}</td>
+          <td><strong>${count}</strong> unit</td>
+        </tr>
+      `).join("");
+    }
+
     function updateSessionLogUI() {
       document.getElementById("log-count").innerText = sessionLog.count;
       document.getElementById("log-total").innerText = sessionLog.total.toFixed(2);
+      renderSoldSummary();
+    }
+
+    function openSettings() {
+      document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-form").classList.add("hidden");
+      document.getElementById("screen-output").classList.add("hidden");
+      document.getElementById("screen-settings").classList.remove("hidden");
+      renderSoldSummary();
+      window.scrollTo(0, 0);
+    }
+
+    /* Pengesahan Reset Log (1 Kali) */
+    function openResetModal() {
+      if (sessionLog.count === 0 && sessionLog.total === 0 && Object.keys(sessionLog.soldItems || {}).length === 0) {
+        return;
+      }
+      document.getElementById("reset-modal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.add("hidden");
+    }
+
+    function confirmResetLog() {
+      sessionLog = { count: 0, total: 0, soldItems: {} };
+      updateSessionLogUI();
+      closeResetModal();
     }
 
     function recordSale() {
@@ -770,6 +1035,11 @@
 
       sessionLog.count += 1;
       sessionLog.total += currentTotalPrice;
+
+      currentSoldItems.forEach(sold => {
+        addSoldQty(sold.name, sold.qty);
+      });
+
       currentSaleRecorded = true;
       updateSessionLogUI();
 
@@ -779,16 +1049,11 @@
       document.getElementById("record-status").innerText = `Direkod! Kutipan sesi: RM ${sessionLog.total.toFixed(2)}`;
     }
 
-    function resetSessionLog() {
-      if (sessionLog.count === 0 && sessionLog.total === 0) return;
-      sessionLog = { count: 0, total: 0 };
-      updateSessionLogUI();
-    }
-
     function openForm(tingkatan) {
       if (!setsByTingkatan[tingkatan]) return;
       activeTingkatan = tingkatan;
       document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-settings").classList.add("hidden");
       document.getElementById("screen-output").classList.add("hidden");
       document.getElementById("screen-form").classList.remove("hidden");
       document.getElementById("form-title").innerText = "Set Tingkatan " + tingkatan;
@@ -1113,6 +1378,7 @@
       let packageQty = 0;
       let extraQty = 0;
       let totalPrice = 0;
+      currentSoldItems = [];
       const listEl = document.getElementById("out-list");
       listEl.innerHTML = "";
 
@@ -1122,15 +1388,18 @@
 
         let unitPrice = item.price;
         let labelName = item.name;
+        let soldLabel = item.name;
 
         if (item.type === "pakaian") {
           unitPrice = getSizePrice(item, s.size);
           labelName += ` (Saiz ${s.size})`;
+          soldLabel = `${item.name} (${s.size})`;
         }
 
         const subTotal = unitPrice * s.qty;
         packageQty += s.qty;
         totalPrice += subTotal;
+        currentSoldItems.push({ name: soldLabel, qty: s.qty });
 
         const li = document.createElement("li");
         li.innerHTML = `
@@ -1157,16 +1426,19 @@
 
             let unitPrice = item.price;
             let labelName = item.name;
+            let soldLabel = item.name;
 
             if (item.type === "pakaian") {
               const size = card.querySelector(".extra-size-select").value;
               unitPrice = getSizePrice(item, size);
               labelName += ` (Saiz ${size})`;
+              soldLabel = `${item.name} (${size})`;
             }
 
             const subTotal = unitPrice * qty;
             extraQty += qty;
             totalPrice += subTotal;
+            currentSoldItems.push({ name: soldLabel, qty: qty });
 
             const li = document.createElement("li");
             li.innerHTML = `
@@ -1186,6 +1458,7 @@
               const subTotal = qty * unitPrice;
               extraQty += qty;
               totalPrice += subTotal;
+              currentSoldItems.push({ name: name, qty: qty });
 
               const li = document.createElement("li");
               li.innerHTML = `
@@ -1259,9 +1532,18 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function goBack() {
       document.getElementById("screen-form").classList.add("hidden");
       document.getElementById("screen-output").classList.add("hidden");
+      document.getElementById("screen-settings").classList.add("hidden");
       document.getElementById("screen-select").classList.remove("hidden");
       window.scrollTo(0, 0);
     }
