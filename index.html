@@ -1973,20 +1973,19 @@
       const list = [];
       const seenKeys = new Set();
 
-      activeSlots.forEach((tingkatan, slotIdx) => {
+      Object.keys(setsByTingkatan).sort().forEach(tingkatan => {
         const setItems = setsByTingkatan[tingkatan] || [];
         setItems.forEach((item, idx) => {
-          const dedupKey = `t${tingkatan}_${item.name}_${item.type}_${item.price || item.priceSmall}`;
+          const priceSig = item.type === "pakaian"
+            ? `${item.priceSmall}_${item.priceLarge}`
+            : `${item.price}`;
+          const dedupKey = `set_${item.name.trim().toLowerCase()}_${item.type}_${priceSig}`;
           if (seenKeys.has(dedupKey)) return;
           seenKeys.add(dedupKey);
 
-          const groupLabel = activeSlots.length > 1
-            ? `Set ${slotIdx + 1}: T${tingkatan}`
-            : `Set Tingkatan ${tingkatan}`;
-
           list.push({
-            key: `set_${slotIdx}_${tingkatan}_${item.id}_${idx}`,
-            groupLabel,
+            key: `all_set_t${tingkatan}_${item.id}_${idx}`,
+            groupLabel: `Katalog T${tingkatan}`,
             name: item.name,
             type: item.type,
             price: item.price,
@@ -2000,6 +1999,13 @@
       });
 
       extraCatalog.forEach(item => {
+        const priceSig = item.type === "pakaian"
+          ? `${item.priceSmall}_${item.priceLarge}`
+          : `${item.price}`;
+        const dedupKey = `extra_${item.name.trim().toLowerCase()}_${item.type}_${priceSig}`;
+        if (seenKeys.has(dedupKey)) return;
+        seenKeys.add(dedupKey);
+
         list.push({
           key: `extra_${item.id}`,
           groupLabel: "Tambahan",
@@ -2124,10 +2130,6 @@
           unitPrice = getSizePrice(item, size);
           labelName += ` (Saiz ${size})`;
           soldName = `${item.name} (${size})`;
-        }
-
-        if (activeSlots.length > 1 && !item.isExtraTag) {
-          labelName += ` [${item.groupLabel}]`;
         }
 
         if (item.isExtraTag) {
