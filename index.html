@@ -91,6 +91,84 @@
       background: #e2e8f0;
     }
 
+    .mode-selector-box {
+      display: flex;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-mode-tab {
+      flex: 1;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-mode-tab.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    .dual-picker-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .dual-picker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dual-picker-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 5px;
+    }
+
+    .dual-select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .btn-start-dual {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-start-dual:hover {
+      background: #15803d;
+    }
+
     .btn-tingkatan {
       display: block;
       width: 100%;
@@ -291,6 +369,30 @@
     .top-bar h2 {
       margin: 0;
       font-size: 1.25rem;
+    }
+
+    /* Tab Slot Set 1 & Set 2 dalam Mod 2 Set */
+    .slot-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-slot-tab {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #1e3a8a;
+      background: #ffffff;
+      color: #1e3a8a;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-slot-tab.active {
+      background: #1e3a8a;
+      color: #ffffff;
     }
 
     /* Carian & Tapisan Pantas */
@@ -800,13 +902,49 @@
     >
     <h1>Sistem Beli Barang Sekolah</h1>
     <p class="subtitle">Koperasi SMK Tun Syed Nasir Ismail</p>
-    <h2>Pilih Set Tingkatan</h2>
 
-    <button class="btn-tingkatan" onclick="openForm(1)">Tingkatan 1</button>
-    <button class="btn-tingkatan" onclick="openForm(2)">Tingkatan 2</button>
-    <button class="btn-tingkatan" onclick="openForm(3)">Tingkatan 3</button>
-    <button class="btn-tingkatan" onclick="openForm(4)">Tingkatan 4</button>
-    <button class="btn-tingkatan" onclick="openForm(5)">Tingkatan 5</button>
+    <div class="mode-selector-box">
+      <button type="button" id="btn-mode-single" class="btn-mode-tab active" onclick="setSelectionMode('single')">1 Set Sahaja</button>
+      <button type="button" id="btn-mode-dual" class="btn-mode-tab" onclick="setSelectionMode('dual')">2 Set Serentak</button>
+    </div>
+
+    <div id="single-mode-wrap">
+      <h2>Pilih Set Tingkatan</h2>
+      <button class="btn-tingkatan" onclick="openFormSingle(1)">Tingkatan 1</button>
+      <button class="btn-tingkatan" onclick="openFormSingle(2)">Tingkatan 2</button>
+      <button class="btn-tingkatan" onclick="openFormSingle(3)">Tingkatan 3</button>
+      <button class="btn-tingkatan" onclick="openFormSingle(4)">Tingkatan 4</button>
+      <button class="btn-tingkatan" onclick="openFormSingle(5)">Tingkatan 5</button>
+    </div>
+
+    <div id="dual-mode-wrap" class="hidden">
+      <h2>Pilih 2 Set Serentak</h2>
+      <div class="dual-picker-card">
+        <div class="dual-picker-grid">
+          <div>
+            <label for="dual-tingkatan-1" class="dual-picker-label">Set Pertama</label>
+            <select id="dual-tingkatan-1" class="dual-select">
+              <option value="1">Tingkatan 1</option>
+              <option value="2">Tingkatan 2</option>
+              <option value="3">Tingkatan 3</option>
+              <option value="4">Tingkatan 4</option>
+              <option value="5">Tingkatan 5</option>
+            </select>
+          </div>
+          <div>
+            <label for="dual-tingkatan-2" class="dual-picker-label">Set Kedua</label>
+            <select id="dual-tingkatan-2" class="dual-select">
+              <option value="1">Tingkatan 1</option>
+              <option value="2" selected>Tingkatan 2</option>
+              <option value="3">Tingkatan 3</option>
+              <option value="4">Tingkatan 4</option>
+              <option value="5">Tingkatan 5</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-start-dual" onclick="openFormDual()">Buka Borang 2 Set</button>
+      </div>
+    </div>
 
     <!-- Log Sesi Kaunter -->
     <div class="session-log-card">
@@ -876,6 +1014,12 @@
   <div class="container hidden" id="screen-form">
     <div class="top-bar">
       <h2 id="form-title">Set Tingkatan 1</h2>
+    </div>
+
+    <!-- Tab Slot Set 1 & Set 2 (Hanya muncul apabila 2 Set Serentak) -->
+    <div id="slot-tabs" class="slot-tabs hidden">
+      <button type="button" id="tab-slot-0" class="btn-slot-tab active" onclick="switchActiveSlot(0)">Set 1: Tingkatan 1</button>
+      <button type="button" id="tab-slot-1" class="btn-slot-tab" onclick="switchActiveSlot(1)">Set 2: Tingkatan 2</button>
     </div>
 
     <!-- Carian & Tapisan Pantas -->
@@ -1105,8 +1249,10 @@
 
     const STORAGE_KEY = "koperasi_tsni_session_log_v1";
 
-    let activeTingkatan = 1;
-    let state = {};
+    let selectionMode = "single"; // "single" | "dual"
+    let activeSlots = [1]; // array of tingkatan numbers (1 item for single, 2 items for dual)
+    let currentSlotIndex = 0;
+    let slotStates = [{}]; // parallel array to activeSlots
     let extraCounter = 0;
     let orderLines = [];
     let orderLineCounter = 0;
@@ -1172,6 +1318,14 @@
       renderSoldSummary();
     }
 
+    function setSelectionMode(mode) {
+      selectionMode = mode === "dual" ? "dual" : "single";
+      document.getElementById("btn-mode-single").classList.toggle("active", selectionMode === "single");
+      document.getElementById("btn-mode-dual").classList.toggle("active", selectionMode === "dual");
+      document.getElementById("single-mode-wrap").classList.toggle("hidden", selectionMode !== "single");
+      document.getElementById("dual-mode-wrap").classList.toggle("hidden", selectionMode !== "dual");
+    }
+
     function openSettings() {
       document.getElementById("screen-select").classList.add("hidden");
       document.getElementById("screen-form").classList.add("hidden");
@@ -1225,23 +1379,93 @@
       document.getElementById("record-status").innerText = `Direkod! Kutipan sesi: RM ${sessionLog.total.toFixed(2)}`;
     }
 
-    function openForm(tingkatan) {
+    function initSlotStates(tingkatanList) {
+      activeSlots = tingkatanList.slice();
+      slotStates = tingkatanList.map(t => {
+        const items = setsByTingkatan[t] || [];
+        const map = {};
+        items.forEach(item => {
+          map[item.id] = {
+            selected: true,
+            qty: item.defaultQty,
+            size: "XS"
+          };
+        });
+        return map;
+      });
+      currentSlotIndex = 0;
+    }
+
+    function openFormSingle(tingkatan) {
       if (!setsByTingkatan[tingkatan]) return;
-      activeTingkatan = tingkatan;
+      initSlotStates([tingkatan]);
+
       document.getElementById("screen-select").classList.add("hidden");
       document.getElementById("screen-settings").classList.add("hidden");
       document.getElementById("screen-output").classList.add("hidden");
       document.getElementById("screen-form").classList.remove("hidden");
+
+      document.getElementById("slot-tabs").classList.add("hidden");
       document.getElementById("form-title").innerText = "Set Tingkatan " + tingkatan;
 
-      renderItems();
+      resetExtraSection();
+      renderActiveSlotItems();
+      window.scrollTo(0, 0);
     }
 
-    function renderItems() {
-      const items = setsByTingkatan[activeTingkatan] || [];
+    function openFormDual() {
+      const t1 = parseInt(document.getElementById("dual-tingkatan-1").value, 10);
+      const t2 = parseInt(document.getElementById("dual-tingkatan-2").value, 10);
+      if (!setsByTingkatan[t1] || !setsByTingkatan[t2]) return;
+
+      initSlotStates([t1, t2]);
+
+      document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-settings").classList.add("hidden");
+      document.getElementById("screen-output").classList.add("hidden");
+      document.getElementById("screen-form").classList.remove("hidden");
+
+      const tabsEl = document.getElementById("slot-tabs");
+      tabsEl.classList.remove("hidden");
+      document.getElementById("tab-slot-0").innerText = `Set 1: Tingkatan ${t1}`;
+      document.getElementById("tab-slot-1").innerText = `Set 2: Tingkatan ${t2}`;
+      document.getElementById("form-title").innerText = `2 Set Serentak (T${t1} & T${t2})`;
+
+      resetExtraSection();
+      syncSlotTabUI();
+      renderActiveSlotItems();
+      window.scrollTo(0, 0);
+    }
+
+    function syncSlotTabUI() {
+      activeSlots.forEach((_, idx) => {
+        const btn = document.getElementById("tab-slot-" + idx);
+        if (btn) btn.classList.toggle("active", idx === currentSlotIndex);
+      });
+    }
+
+    function switchActiveSlot(slotIdx) {
+      if (slotIdx < 0 || slotIdx >= activeSlots.length) return;
+      currentSlotIndex = slotIdx;
+      syncSlotTabUI();
+      renderActiveSlotItems();
+    }
+
+    function resetExtraSection() {
+      document.querySelector('input[name="extra_choice"][value="tidak"]').checked = true;
+      document.getElementById("extra-container").classList.add("hidden");
+      document.getElementById("extra-rows").innerHTML = "";
+      document.getElementById("manual-warning").classList.add("hidden");
+      document.getElementById("manual-warning").innerText = "";
+      extraCounter = 0;
+    }
+
+    function renderActiveSlotItems() {
+      const tingkatan = activeSlots[currentSlotIndex];
+      const items = setsByTingkatan[tingkatan] || [];
+      const stMap = slotStates[currentSlotIndex] || {};
       const container = document.getElementById("items-container");
       container.innerHTML = "";
-      state = {};
 
       document.getElementById("search-input").value = "";
       document.getElementById("no-search-msg").classList.add("hidden");
@@ -1249,6 +1473,11 @@
       let lastCategory = "";
 
       items.forEach((item, index) => {
+        if (!stMap[item.id]) {
+          stMap[item.id] = { selected: true, qty: item.defaultQty, size: "XS" };
+        }
+        const st = stMap[item.id];
+
         const groupWrapper = document.createElement("div");
         groupWrapper.className = "item-group";
         groupWrapper.dataset.name = item.name.toLowerCase();
@@ -1261,12 +1490,6 @@
           lastCategory = item.category;
         }
 
-        state[item.id] = {
-          selected: true,
-          qty: item.defaultQty,
-          size: "XS"
-        };
-
         const priceText = item.type === "pakaian"
           ? `XS - XL: RM ${item.priceSmall.toFixed(2)} | 2XL ke atas: RM ${item.priceLarge.toFixed(2)}`
           : `RM ${item.price.toFixed(2)} seunit`;
@@ -1274,7 +1497,8 @@
         const sizeOptionsHtml = item.type === "pakaian"
           ? sizesList.map(sz => {
               const p = getSizePrice(item, sz).toFixed(2);
-              return `<option value="${sz}">Saiz: ${sz} (RM ${p})</option>`;
+              const sel = st.size === sz ? " selected" : "";
+              return `<option value="${sz}"${sel}>Saiz: ${sz} (RM ${p})</option>`;
             }).join("")
           : "";
 
@@ -1283,20 +1507,20 @@
         card.innerHTML = `
           <div class="item-header">
             <div>
-              <div class="item-name">${index + 1}. ${item.name}</div>
+              <div class="item-name">${index + 1}. ${escapeHtml(item.name)}</div>
               <div class="item-price">${priceText}</div>
             </div>
             <div class="radio-group">
               <label>
-                <input type="radio" id="radio_ya_${item.id}" name="item_${item.id}" value="ya" checked onchange="toggleItem(${item.id}, true)"> Ya
+                <input type="radio" id="radio_ya_${item.id}" name="item_s${currentSlotIndex}_${item.id}" value="ya" ${st.selected ? "checked" : ""} onchange="toggleItem(${item.id}, true)"> Ya
               </label>
               <label>
-                <input type="radio" id="radio_tidak_${item.id}" name="item_${item.id}" value="tidak" onchange="toggleItem(${item.id}, false)"> Tidak
+                <input type="radio" id="radio_tidak_${item.id}" name="item_s${currentSlotIndex}_${item.id}" value="tidak" ${!st.selected ? "checked" : ""} onchange="toggleItem(${item.id}, false)"> Tidak
               </label>
             </div>
           </div>
 
-          <div id="ctrl_${item.id}">
+          <div id="ctrl_${item.id}" class="${st.selected ? "" : "hidden"}">
             ${item.type === "pakaian" ? `
               <select class="size-select" onchange="changeSize(${item.id}, this.value)">
                 ${sizeOptionsHtml}
@@ -1306,7 +1530,7 @@
             <div class="qty-control">
               <span class="qty-label">Kuantiti:</span>
               <button type="button" class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
-              <span class="qty-value" id="qty_${item.id}">${item.defaultQty}</span>
+              <span class="qty-value" id="qty_${item.id}">${st.qty}</span>
               <button type="button" class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
             </div>
           </div>
@@ -1315,13 +1539,6 @@
         groupWrapper.appendChild(card);
         container.appendChild(groupWrapper);
       });
-
-      document.querySelector('input[name="extra_choice"][value="tidak"]').checked = true;
-      document.getElementById("extra-container").classList.add("hidden");
-      document.getElementById("extra-rows").innerHTML = "";
-      document.getElementById("manual-warning").classList.add("hidden");
-      document.getElementById("manual-warning").innerText = "";
-      extraCounter = 0;
     }
 
     function filterItems() {
@@ -1340,9 +1557,16 @@
     }
 
     function setAllItems(selectAll) {
-      const items = setsByTingkatan[activeTingkatan] || [];
+      const tingkatan = activeSlots[currentSlotIndex];
+      const items = setsByTingkatan[tingkatan] || [];
+      const stMap = slotStates[currentSlotIndex] || {};
+
       items.forEach(item => {
-        state[item.id].selected = selectAll;
+        if (!stMap[item.id]) {
+          stMap[item.id] = { selected: selectAll, qty: item.defaultQty, size: "XS" };
+        } else {
+          stMap[item.id].selected = selectAll;
+        }
         const radioYa = document.getElementById("radio_ya_" + item.id);
         const radioTidak = document.getElementById("radio_tidak_" + item.id);
         const ctrl = document.getElementById("ctrl_" + item.id);
@@ -1358,24 +1582,34 @@
     }
 
     function toggleItem(id, isSelected) {
-      state[id].selected = isSelected;
+      const stMap = slotStates[currentSlotIndex];
+      if (stMap && stMap[id]) {
+        stMap[id].selected = isSelected;
+      }
       const ctrl = document.getElementById("ctrl_" + id);
-      if (isSelected) {
-        ctrl.classList.remove("hidden");
-      } else {
-        ctrl.classList.add("hidden");
+      if (ctrl) {
+        if (isSelected) {
+          ctrl.classList.remove("hidden");
+        } else {
+          ctrl.classList.add("hidden");
+        }
       }
     }
 
     function changeQty(id, delta) {
-      let newQty = state[id].qty + delta;
+      const stMap = slotStates[currentSlotIndex];
+      if (!stMap || !stMap[id]) return;
+      let newQty = stMap[id].qty + delta;
       if (newQty < 1) newQty = 1;
-      state[id].qty = newQty;
+      stMap[id].qty = newQty;
       document.getElementById("qty_" + id).innerText = newQty;
     }
 
     function changeSize(id, size) {
-      state[id].size = size;
+      const stMap = slotStates[currentSlotIndex];
+      if (stMap && stMap[id]) {
+        stMap[id].size = size;
+      }
     }
 
     function toggleExtra(show) {
@@ -1400,7 +1634,7 @@
       const rows = document.getElementById("extra-rows");
 
       const itemOptions = extraCatalog.map(item =>
-        `<option value="${item.id}">${item.name}</option>`
+        `<option value="${item.id}">${escapeHtml(item.name)}</option>`
       ).join("");
 
       const card = document.createElement("div");
@@ -1563,6 +1797,13 @@
       renderOrderSummary();
     }
 
+    function getTingkatanSummaryBadge() {
+      if (activeSlots.length === 2) {
+        return `2 Set Serentak: Tingkatan ${activeSlots[0]} & Tingkatan ${activeSlots[1]}`;
+      }
+      return "Set Tingkatan " + (activeSlots[0] || 1);
+    }
+
     function renderOrderSummary() {
       let packageQty = 0;
       let extraQty = 0;
@@ -1581,7 +1822,7 @@
       const totalQty = packageQty + extraQty;
       currentTotalPrice = totalPrice;
 
-      document.getElementById("out-tingkatan-label").innerText = "Set Tingkatan " + activeTingkatan;
+      document.getElementById("out-tingkatan-label").innerText = getTingkatanSummaryBadge();
       document.getElementById("out-total-qty").innerText = totalQty;
       document.getElementById("out-package-qty").innerText = packageQty;
       document.getElementById("out-extra-qty").innerText = extraQty;
@@ -1623,20 +1864,31 @@
 
     function getQuickAddCatalog() {
       const list = [];
-      const setItems = setsByTingkatan[activeTingkatan] || [];
+      const seenKeys = new Set();
 
-      setItems.forEach((item, idx) => {
-        list.push({
-          key: `set_${activeTingkatan}_${item.id}_${idx}`,
-          groupLabel: `Set Tingkatan ${activeTingkatan}`,
-          name: item.name,
-          type: item.type,
-          price: item.price,
-          priceSmall: item.priceSmall,
-          priceLarge: item.priceLarge,
-          defaultQty: 1,
-          bucket: "package",
-          isExtraTag: false
+      activeSlots.forEach((tingkatan, slotIdx) => {
+        const setItems = setsByTingkatan[tingkatan] || [];
+        setItems.forEach((item, idx) => {
+          const dedupKey = `t${tingkatan}_${item.name}_${item.type}_${item.price || item.priceSmall}`;
+          if (seenKeys.has(dedupKey)) return;
+          seenKeys.add(dedupKey);
+
+          const groupLabel = activeSlots.length > 1
+            ? `Set ${slotIdx + 1}: T${tingkatan}`
+            : `Set Tingkatan ${tingkatan}`;
+
+          list.push({
+            key: `set_${slotIdx}_${tingkatan}_${item.id}_${idx}`,
+            groupLabel,
+            name: item.name,
+            type: item.type,
+            price: item.price,
+            priceSmall: item.priceSmall,
+            priceLarge: item.priceLarge,
+            defaultQty: 1,
+            bucket: "package",
+            isExtraTag: false
+          });
         });
       });
 
@@ -1767,6 +2019,10 @@
           soldName = `${item.name} (${size})`;
         }
 
+        if (activeSlots.length > 1 && !item.isExtraTag) {
+          labelName += ` [${item.groupLabel}]`;
+        }
+
         if (item.isExtraTag) {
           labelName += " (Tambahan)";
         }
@@ -1810,31 +2066,41 @@
         return;
       }
 
-      const items = setsByTingkatan[activeTingkatan] || [];
       orderLines = [];
       orderLineCounter = 0;
 
-      items.forEach(item => {
-        const s = state[item.id];
-        if (!s || !s.selected) return;
+      const isDual = activeSlots.length > 1;
 
-        let unitPrice = item.price;
-        let labelName = item.name;
-        let soldLabel = item.name;
+      activeSlots.forEach((tingkatan, slotIdx) => {
+        const items = setsByTingkatan[tingkatan] || [];
+        const stMap = slotStates[slotIdx] || {};
 
-        if (item.type === "pakaian") {
-          unitPrice = getSizePrice(item, s.size);
-          labelName += ` (Saiz ${s.size})`;
-          soldLabel = `${item.name} (${s.size})`;
-        }
+        items.forEach(item => {
+          const s = stMap[item.id];
+          if (!s || !s.selected) return;
 
-        orderLines.push(createOrderLine({
-          displayName: labelName,
-          soldName: soldLabel,
-          qty: s.qty,
-          unitPrice,
-          bucket: "package"
-        }));
+          let unitPrice = item.price;
+          let labelName = item.name;
+          let soldLabel = item.name;
+
+          if (item.type === "pakaian") {
+            unitPrice = getSizePrice(item, s.size);
+            labelName += ` (Saiz ${s.size})`;
+            soldLabel = `${item.name} (${s.size})`;
+          }
+
+          if (isDual) {
+            labelName += ` [Set ${slotIdx + 1}: T${tingkatan}]`;
+          }
+
+          orderLines.push(createOrderLine({
+            displayName: labelName,
+            soldName: soldLabel,
+            qty: s.qty,
+            unitPrice,
+            bucket: "package"
+          }));
+        });
       });
 
       const extraChoice = document.querySelector('input[name="extra_choice"]:checked').value;
