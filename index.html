@@ -601,6 +601,39 @@
       cursor: pointer;
     }
 
+    .gender-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 7px 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      flex-wrap: wrap;
+    }
+
+    .gender-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .gender-options {
+      display: flex;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .gender-options label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
     /* Kawalan Kuantiti */
     .qty-control {
       display: flex;
@@ -1255,6 +1288,7 @@
 
         <div id="post-add-list-mode">
           <select id="post-add-select" class="size-select" onchange="updatePostAddSizeOptions()"></select>
+          <div id="post-add-gender-wrap"></div>
           <div id="post-add-size-wrap"></div>
           <div class="qty-control">
             <span class="qty-label">Kuantiti:</span>
@@ -1286,6 +1320,26 @@
 
   <script>
     const sizesList = ["XS", "S", "M", "L", "XL", "2XL ke atas"];
+    const genderOptionsList = ["Lelaki", "Perempuan"];
+
+    function isShirtItem(item) {
+      if (!item || item.type !== "pakaian") return false;
+      const n = (item.name || "").trim().toLowerCase();
+      return n.startsWith("baju");
+    }
+
+    function buildGenderControlHtml(nameAttr, selectedGender) {
+      const radios = genderOptionsList.map(g => {
+        const checked = (selectedGender || "Lelaki") === g ? " checked" : "";
+        return `<label><input type="radio" name="${nameAttr}" value="${g}"${checked}> ${g}</label>`;
+      }).join("");
+      return `
+        <div class="gender-row">
+          <span class="gender-label">Jenis Baju:</span>
+          <div class="gender-options">${radios}</div>
+        </div>
+      `;
+    }
 
     const setsByTingkatan = {
       1: [
@@ -1522,7 +1576,8 @@
           map[item.id] = {
             selected: true,
             qty: item.defaultQty,
-            size: "XS"
+            size: "XS",
+            gender: "Lelaki"
           };
         });
         return map;
@@ -1608,9 +1663,10 @@
 
       items.forEach((item, index) => {
         if (!stMap[item.id]) {
-          stMap[item.id] = { selected: true, qty: item.defaultQty, size: "XS" };
+          stMap[item.id] = { selected: true, qty: item.defaultQty, size: "XS", gender: "Lelaki" };
         }
         const st = stMap[item.id];
+        const hasGender = isShirtItem(item);
 
         const groupWrapper = document.createElement("div");
         groupWrapper.className = "item-group";
@@ -1636,6 +1692,21 @@
             }).join("")
           : "";
 
+        const genderHtml = hasGender
+          ? `
+            <div class="gender-row">
+              <span class="gender-label">Jenis Baju:</span>
+              <div class="gender-options">
+                ${genderOptionsList.map(g => `
+                  <label>
+                    <input type="radio" name="gender_s${currentSlotIndex}_${item.id}" value="${g}" ${(st.gender || "Lelaki") === g ? "checked" : ""} onchange="changeGender(${item.id}, '${g}')"> ${g}
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `
+          : "";
+
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
@@ -1655,6 +1726,7 @@
           </div>
 
           <div id="ctrl_${item.id}" class="${st.selected ? "" : "hidden"}">
+            ${genderHtml}
             ${item.type === "pakaian" ? `
               <select class="size-select" onchange="changeSize(${item.id}, this.value)">
                 ${sizeOptionsHtml}
@@ -1697,7 +1769,7 @@
 
       items.forEach(item => {
         if (!stMap[item.id]) {
-          stMap[item.id] = { selected: selectAll, qty: item.defaultQty, size: "XS" };
+          stMap[item.id] = { selected: selectAll, qty: item.defaultQty, size: "XS", gender: "Lelaki" };
         } else {
           stMap[item.id].selected = selectAll;
         }
@@ -1743,6 +1815,13 @@
       const stMap = slotStates[currentSlotIndex];
       if (stMap && stMap[id]) {
         stMap[id].size = size;
+      }
+    }
+
+    function changeGender(id, gender) {
+      const stMap = slotStates[currentSlotIndex];
+      if (stMap && stMap[id]) {
+        stMap[id].gender = gender;
       }
     }
 
@@ -1793,6 +1872,7 @@
           <select class="size-select extra-item-select" onchange="updateExtraSizeOptions('${rowId}')">
             ${itemOptions}
           </select>
+          <div id="gender_wrap_${rowId}"></div>
           <div id="size_wrap_${rowId}"></div>
           <div class="qty-control">
             <span class="qty-label">Kuantiti:</span>
@@ -1831,11 +1911,18 @@
       const card = document.getElementById(rowId);
       const selectedId = card.querySelector(".extra-item-select").value;
       const item = extraCatalog.find(x => x.id === selectedId);
+      const genderWrap = document.getElementById("gender_wrap_" + rowId);
       const wrap = document.getElementById("size_wrap_" + rowId);
       const qtyEl = document.getElementById("qty_" + rowId);
 
       if (qtyEl && item.defaultQty) {
         qtyEl.innerText = item.defaultQty;
+      }
+
+      if (genderWrap) {
+        genderWrap.innerHTML = isShirtItem(item)
+          ? buildGenderControlHtml(`extra_gender_${rowId}`, "Lelaki")
+          : "";
       }
 
       if (item.type === "pakaian") {
@@ -2118,11 +2205,18 @@
     function updatePostAddSizeOptions() {
       const key = document.getElementById("post-add-select").value;
       const item = getQuickAddCatalog().find(x => x.key === key);
+      const genderWrap = document.getElementById("post-add-gender-wrap");
       const wrap = document.getElementById("post-add-size-wrap");
       const qtyEl = document.getElementById("post-add-qty");
 
       if (!item) return;
       qtyEl.innerText = item.defaultQty || 1;
+
+      if (genderWrap) {
+        genderWrap.innerHTML = isShirtItem(item)
+          ? buildGenderControlHtml("post_add_gender", "Lelaki")
+          : "";
+      }
 
       if (item.type === "pakaian") {
         const sizeOpts = sizesList.map(sz => {
@@ -2164,12 +2258,19 @@
         let labelName = item.name;
         let soldName = item.name;
 
+        if (isShirtItem(item)) {
+          const checkedGender = document.querySelector('input[name="post_add_gender"]:checked');
+          const gender = checkedGender ? checkedGender.value : "Lelaki";
+          labelName += ` (${gender})`;
+          soldName = `${item.name} - ${gender}`;
+        }
+
         if (item.type === "pakaian") {
           const sizeEl = document.getElementById("post-add-size-select");
           const size = sizeEl ? sizeEl.value : "XS";
           unitPrice = getSizePrice(item, size);
           labelName += ` (Saiz ${size})`;
-          soldName = `${item.name} (${size})`;
+          soldName = `${soldName} (${size})`;
         }
 
         if (item.isExtraTag) {
@@ -2241,10 +2342,16 @@
           let labelName = item.name;
           let soldLabel = item.name;
 
+          if (isShirtItem(item)) {
+            const gender = s.gender || "Lelaki";
+            labelName += ` (${gender})`;
+            soldLabel = `${item.name} - ${gender}`;
+          }
+
           if (item.type === "pakaian") {
             unitPrice = getSizePrice(item, s.size);
             labelName += ` (Saiz ${s.size})`;
-            soldLabel = `${item.name} (${s.size})`;
+            soldLabel = `${soldLabel} (${s.size})`;
           }
 
           if (isDual) {
@@ -2278,11 +2385,18 @@
             let labelName = item.name;
             let soldLabel = item.name;
 
+            if (isShirtItem(item)) {
+              const checkedG = card.querySelector(`input[name="extra_gender_${rowId}"]:checked`);
+              const gender = checkedG ? checkedG.value : "Lelaki";
+              labelName += ` (${gender})`;
+              soldLabel = `${item.name} - ${gender}`;
+            }
+
             if (item.type === "pakaian") {
               const size = card.querySelector(".extra-size-select").value;
               unitPrice = getSizePrice(item, size);
               labelName += ` (Saiz ${size})`;
-              soldLabel = `${item.name} (${size})`;
+              soldLabel = `${soldLabel} (${size})`;
             }
 
             orderLines.push(createOrderLine({
