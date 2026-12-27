@@ -49,6 +49,22 @@
       margin-bottom: 20px;
     }
 
+    .tingkatan-badge-wrap {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .tingkatan-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -627,6 +643,68 @@
       color: #dc2626;
     }
 
+    /* Panel Tambah Barang Terus di Ringkasan */
+    .post-add-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .post-add-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .post-add-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e3a8a;
+    }
+
+    .btn-toggle-post-add {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .post-add-panel {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-confirm-post-add {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .post-add-feedback {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #dc2626;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 18px;
+    }
+
     .output-list {
       list-style: none;
       padding: 0;
@@ -636,15 +714,44 @@
     .output-list li {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 9px 0;
       border-bottom: 1px solid #e2e8f0;
       font-size: 0.95rem;
       gap: 10px;
     }
 
+    .output-item-info {
+      flex: 1;
+    }
+
+    .output-item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
     .output-item-detail {
       color: #475569;
       font-size: 0.85rem;
+    }
+
+    .btn-remove-line {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-remove-line:hover {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
     }
 
     .btn-record-sale {
@@ -816,6 +923,9 @@
   <!-- SKRIN 3: OUTPUT -->
   <div class="container hidden" id="screen-output">
     <h2>Ringkasan Pembelian</h2>
+    <div class="tingkatan-badge-wrap">
+      <span class="tingkatan-badge" id="out-tingkatan-label">Set Tingkatan 1</span>
+    </div>
 
     <div class="output-summary">
       <p><strong>Jumlah Keseluruhan Unit:</strong> <span id="out-total-qty">0</span> unit</p>
@@ -846,6 +956,45 @@
         <button type="button" class="btn-preset" onclick="addCash(100)">+RM100</button>
       </div>
       <div class="change-result" id="change-result">Baki: RM 0.00</div>
+    </div>
+
+    <!-- Tambah Barang Terus di Ringkasan -->
+    <div class="post-add-box">
+      <div class="post-add-header">
+        <span class="post-add-title">Tambah Barang Terus</span>
+        <button type="button" class="btn-toggle-post-add" id="btn-toggle-post-add" onclick="togglePostAddPanel()">+ Tambah</button>
+      </div>
+
+      <div id="post-add-panel" class="post-add-panel hidden">
+        <div class="mode-switch">
+          <label>
+            <input type="radio" name="post_add_mode" value="list" checked onchange="switchPostAddMode('list')"> Senarai Pantas
+          </label>
+          <label>
+            <input type="radio" name="post_add_mode" value="manual" onchange="switchPostAddMode('manual')"> Taip Manual
+          </label>
+        </div>
+
+        <div id="post-add-list-mode">
+          <select id="post-add-select" class="size-select" onchange="updatePostAddSizeOptions()"></select>
+          <div id="post-add-size-wrap"></div>
+          <div class="qty-control">
+            <span class="qty-label">Kuantiti:</span>
+            <button type="button" class="qty-btn" onclick="changePostAddQty(-1)">-</button>
+            <span class="qty-value" id="post-add-qty">1</span>
+            <button type="button" class="qty-btn" onclick="changePostAddQty(1)">+</button>
+          </div>
+        </div>
+
+        <div id="post-add-manual-mode" class="manual-fields hidden">
+          <input type="text" id="post-add-manual-name" class="manual-name" placeholder="Nama barang">
+          <input type="number" id="post-add-manual-qty" class="manual-qty" placeholder="Qty" value="1" min="1">
+          <input type="number" id="post-add-manual-price" class="manual-price" placeholder="Harga seunit (RM)" step="0.10" min="0">
+        </div>
+
+        <button type="button" class="btn-confirm-post-add" onclick="addPostOrderItem()">Masukkan ke Senarai</button>
+        <div id="post-add-feedback" class="post-add-feedback"></div>
+      </div>
     </div>
 
     <h3 style="margin-bottom: 8px; color: #1e3a8a;">Senarai Barang Dipilih:</h3>
@@ -959,8 +1108,9 @@
     let activeTingkatan = 1;
     let state = {};
     let extraCounter = 0;
+    let orderLines = [];
+    let orderLineCounter = 0;
     let currentTotalPrice = 0;
-    let currentSoldItems = [];
     let currentSaleRecorded = false;
     let sessionLog = loadSessionLog();
 
@@ -1052,7 +1202,7 @@
 
     function recordSale() {
       if (currentSaleRecorded) return;
-      if (currentTotalPrice <= 0) {
+      if (currentTotalPrice <= 0 || orderLines.length === 0) {
         document.getElementById("record-status").innerText = "Tiada jualan untuk direkod (RM 0.00).";
         return;
       }
@@ -1060,13 +1210,14 @@
       sessionLog.count += 1;
       sessionLog.total += currentTotalPrice;
 
-      currentSoldItems.forEach(sold => {
-        addSoldQty(sold.name, sold.qty);
+      orderLines.forEach(line => {
+        addSoldQty(line.soldName, line.qty);
       });
 
       currentSaleRecorded = true;
       saveSessionLog();
       updateSessionLogUI();
+      renderOrderSummary();
 
       const btn = document.getElementById("btn-record-sale");
       btn.disabled = true;
@@ -1394,18 +1545,274 @@
       return true;
     }
 
+    function createOrderLine({ displayName, soldName, qty, unitPrice, bucket }) {
+      orderLineCounter++;
+      return {
+        lineId: "line_" + orderLineCounter,
+        displayName,
+        soldName,
+        qty: parseInt(qty, 10) || 1,
+        unitPrice: Number(unitPrice) || 0,
+        bucket: bucket === "extra" ? "extra" : "package"
+      };
+    }
+
+    function removeOrderLine(lineId) {
+      if (currentSaleRecorded) return;
+      orderLines = orderLines.filter(line => line.lineId !== lineId);
+      renderOrderSummary();
+    }
+
+    function renderOrderSummary() {
+      let packageQty = 0;
+      let extraQty = 0;
+      let totalPrice = 0;
+
+      orderLines.forEach(line => {
+        const subTotal = line.unitPrice * line.qty;
+        totalPrice += subTotal;
+        if (line.bucket === "extra") {
+          extraQty += line.qty;
+        } else {
+          packageQty += line.qty;
+        }
+      });
+
+      const totalQty = packageQty + extraQty;
+      currentTotalPrice = totalPrice;
+
+      document.getElementById("out-tingkatan-label").innerText = "Set Tingkatan " + activeTingkatan;
+      document.getElementById("out-total-qty").innerText = totalQty;
+      document.getElementById("out-package-qty").innerText = packageQty;
+      document.getElementById("out-extra-qty").innerText = extraQty;
+      document.getElementById("out-total-price").innerText = totalPrice.toFixed(2);
+
+      const listEl = document.getElementById("out-list");
+      listEl.innerHTML = "";
+
+      if (orderLines.length === 0) {
+        listEl.innerHTML = "<li>Tiada barang dipilih.</li>";
+      } else {
+        orderLines.forEach(line => {
+          const subTotal = line.unitPrice * line.qty;
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div class="output-item-info">
+              <strong>${escapeHtml(line.displayName)}</strong><br>
+              <span class="output-item-detail">${line.qty} × RM ${line.unitPrice.toFixed(2)}</span>
+            </div>
+            <div class="output-item-right">
+              <strong>RM ${subTotal.toFixed(2)}</strong>
+              ${!currentSaleRecorded ? `
+                <button type="button" class="btn-remove-line" onclick="removeOrderLine('${line.lineId}')">Buang</button>
+              ` : ""}
+            </div>
+          `;
+          listEl.appendChild(li);
+        });
+      }
+
+      const btnRecord = document.getElementById("btn-record-sale");
+      if (!currentSaleRecorded) {
+        btnRecord.disabled = totalPrice <= 0;
+        btnRecord.innerText = "Rekod Jualan Ini";
+      }
+
+      calculateChange();
+    }
+
+    function getQuickAddCatalog() {
+      const list = [];
+      const setItems = setsByTingkatan[activeTingkatan] || [];
+
+      setItems.forEach((item, idx) => {
+        list.push({
+          key: `set_${activeTingkatan}_${item.id}_${idx}`,
+          groupLabel: `Set Tingkatan ${activeTingkatan}`,
+          name: item.name,
+          type: item.type,
+          price: item.price,
+          priceSmall: item.priceSmall,
+          priceLarge: item.priceLarge,
+          defaultQty: 1,
+          bucket: "package",
+          isExtraTag: false
+        });
+      });
+
+      extraCatalog.forEach(item => {
+        list.push({
+          key: `extra_${item.id}`,
+          groupLabel: "Tambahan",
+          name: item.name,
+          type: item.type,
+          price: item.price,
+          priceSmall: item.priceSmall,
+          priceLarge: item.priceLarge,
+          defaultQty: item.defaultQty || 1,
+          bucket: "extra",
+          isExtraTag: true
+        });
+      });
+
+      return list;
+    }
+
+    function resetPostAddPanel() {
+      const panel = document.getElementById("post-add-panel");
+      const btn = document.getElementById("btn-toggle-post-add");
+      panel.classList.add("hidden");
+      btn.innerText = "+ Tambah";
+
+      const listRadio = document.querySelector('input[name="post_add_mode"][value="list"]');
+      if (listRadio) listRadio.checked = true;
+      switchPostAddMode("list");
+
+      const selectEl = document.getElementById("post-add-select");
+      const catalog = getQuickAddCatalog();
+      selectEl.innerHTML = catalog.map(item =>
+        `<option value="${escapeHtml(item.key)}">[${escapeHtml(item.groupLabel)}] ${escapeHtml(item.name)}</option>`
+      ).join("");
+
+      document.getElementById("post-add-manual-name").value = "";
+      document.getElementById("post-add-manual-qty").value = "1";
+      document.getElementById("post-add-manual-price").value = "";
+      document.getElementById("post-add-feedback").innerText = "";
+
+      updatePostAddSizeOptions();
+    }
+
+    function togglePostAddPanel() {
+      const panel = document.getElementById("post-add-panel");
+      const btn = document.getElementById("btn-toggle-post-add");
+      const isHidden = panel.classList.contains("hidden");
+
+      if (isHidden) {
+        panel.classList.remove("hidden");
+        btn.innerText = "Tutup";
+      } else {
+        panel.classList.add("hidden");
+        btn.innerText = "+ Tambah";
+      }
+      document.getElementById("post-add-feedback").innerText = "";
+    }
+
+    function switchPostAddMode(mode) {
+      const listEl = document.getElementById("post-add-list-mode");
+      const manualEl = document.getElementById("post-add-manual-mode");
+      if (mode === "list") {
+        listEl.classList.remove("hidden");
+        manualEl.classList.add("hidden");
+      } else {
+        listEl.classList.add("hidden");
+        manualEl.classList.remove("hidden");
+      }
+      document.getElementById("post-add-feedback").innerText = "";
+    }
+
+    function updatePostAddSizeOptions() {
+      const key = document.getElementById("post-add-select").value;
+      const item = getQuickAddCatalog().find(x => x.key === key);
+      const wrap = document.getElementById("post-add-size-wrap");
+      const qtyEl = document.getElementById("post-add-qty");
+
+      if (!item) return;
+      qtyEl.innerText = item.defaultQty || 1;
+
+      if (item.type === "pakaian") {
+        const sizeOpts = sizesList.map(sz => {
+          const p = getSizePrice(item, sz).toFixed(2);
+          return `<option value="${sz}">Saiz: ${sz} (RM ${p})</option>`;
+        }).join("");
+        wrap.innerHTML = `<select id="post-add-size-select" class="size-select">${sizeOpts}</select>`;
+      } else {
+        wrap.innerHTML = `<div class="item-price" style="margin-top:6px;">Harga: RM ${item.price.toFixed(2)} seunit</div>`;
+      }
+    }
+
+    function changePostAddQty(delta) {
+      const qtyEl = document.getElementById("post-add-qty");
+      let val = parseInt(qtyEl.innerText, 10) + delta;
+      if (val < 1) val = 1;
+      qtyEl.innerText = val;
+    }
+
+    function addPostOrderItem() {
+      const feedbackEl = document.getElementById("post-add-feedback");
+      feedbackEl.innerText = "";
+
+      if (currentSaleRecorded) {
+        feedbackEl.innerText = "Jualan ini sudah direkod. Tekan Back untuk pelanggan seterusnya.";
+        return;
+      }
+
+      const mode = document.querySelector('input[name="post_add_mode"]:checked').value;
+
+      if (mode === "list") {
+        const key = document.getElementById("post-add-select").value;
+        const item = getQuickAddCatalog().find(x => x.key === key);
+        const qty = parseInt(document.getElementById("post-add-qty").innerText, 10) || 1;
+
+        if (!item) return;
+
+        let unitPrice = item.price;
+        let labelName = item.name;
+        let soldName = item.name;
+
+        if (item.type === "pakaian") {
+          const sizeEl = document.getElementById("post-add-size-select");
+          const size = sizeEl ? sizeEl.value : "XS";
+          unitPrice = getSizePrice(item, size);
+          labelName += ` (Saiz ${size})`;
+          soldName = `${item.name} (${size})`;
+        }
+
+        if (item.isExtraTag) {
+          labelName += " (Tambahan)";
+        }
+
+        orderLines.push(createOrderLine({
+          displayName: labelName,
+          soldName,
+          qty,
+          unitPrice,
+          bucket: item.bucket
+        }));
+      } else {
+        const name = document.getElementById("post-add-manual-name").value.trim();
+        const qty = parseInt(document.getElementById("post-add-manual-qty").value, 10) || 0;
+        const priceRaw = document.getElementById("post-add-manual-price").value.trim();
+        const unitPrice = parseFloat(priceRaw);
+
+        if (!name || qty < 1 || priceRaw === "" || isNaN(unitPrice) || unitPrice < 0) {
+          feedbackEl.innerText = "Sila isi Nama barang, Qty (min 1), dan Harga (RM) dengan betul.";
+          return;
+        }
+
+        orderLines.push(createOrderLine({
+          displayName: `${name} (Tambahan)`,
+          soldName: name,
+          qty,
+          unitPrice,
+          bucket: "extra"
+        }));
+
+        document.getElementById("post-add-manual-name").value = "";
+        document.getElementById("post-add-manual-qty").value = "1";
+        document.getElementById("post-add-manual-price").value = "";
+      }
+
+      renderOrderSummary();
+    }
+
     function submitOrder() {
       if (!validateManualRows(true)) {
         return;
       }
 
       const items = setsByTingkatan[activeTingkatan] || [];
-      let packageQty = 0;
-      let extraQty = 0;
-      let totalPrice = 0;
-      currentSoldItems = [];
-      const listEl = document.getElementById("out-list");
-      listEl.innerHTML = "";
+      orderLines = [];
+      orderLineCounter = 0;
 
       items.forEach(item => {
         const s = state[item.id];
@@ -1421,20 +1828,13 @@
           soldLabel = `${item.name} (${s.size})`;
         }
 
-        const subTotal = unitPrice * s.qty;
-        packageQty += s.qty;
-        totalPrice += subTotal;
-        currentSoldItems.push({ name: soldLabel, qty: s.qty });
-
-        const li = document.createElement("li");
-        li.innerHTML = `
-          <div>
-            <strong>${labelName}</strong><br>
-            <span class="output-item-detail">${s.qty} × RM ${unitPrice.toFixed(2)}</span>
-          </div>
-          <strong>RM ${subTotal.toFixed(2)}</strong>
-        `;
-        listEl.appendChild(li);
+        orderLines.push(createOrderLine({
+          displayName: labelName,
+          soldName: soldLabel,
+          qty: s.qty,
+          unitPrice,
+          bucket: "package"
+        }));
       });
 
       const extraChoice = document.querySelector('input[name="extra_choice"]:checked').value;
@@ -1460,65 +1860,37 @@
               soldLabel = `${item.name} (${size})`;
             }
 
-            const subTotal = unitPrice * qty;
-            extraQty += qty;
-            totalPrice += subTotal;
-            currentSoldItems.push({ name: soldLabel, qty: qty });
-
-            const li = document.createElement("li");
-            li.innerHTML = `
-              <div>
-                <strong>${labelName} (Tambahan)</strong><br>
-                <span class="output-item-detail">${qty} × RM ${unitPrice.toFixed(2)}</span>
-              </div>
-              <strong>RM ${subTotal.toFixed(2)}</strong>
-            `;
-            listEl.appendChild(li);
+            orderLines.push(createOrderLine({
+              displayName: `${labelName} (Tambahan)`,
+              soldName: soldLabel,
+              qty,
+              unitPrice,
+              bucket: "extra"
+            }));
           } else {
             const name = card.querySelector(".manual-name").value.trim();
             const qty = parseInt(card.querySelector(".manual-qty").value) || 0;
             const unitPrice = parseFloat(card.querySelector(".manual-price").value) || 0;
 
             if (name !== "" && qty > 0 && unitPrice >= 0) {
-              const subTotal = qty * unitPrice;
-              extraQty += qty;
-              totalPrice += subTotal;
-              currentSoldItems.push({ name: name, qty: qty });
-
-              const li = document.createElement("li");
-              li.innerHTML = `
-                <div>
-                  <strong>${name} (Tambahan)</strong><br>
-                  <span class="output-item-detail">${qty} × RM ${unitPrice.toFixed(2)}</span>
-                </div>
-                <strong>RM ${subTotal.toFixed(2)}</strong>
-              `;
-              listEl.appendChild(li);
+              orderLines.push(createOrderLine({
+                displayName: `${name} (Tambahan)`,
+                soldName: name,
+                qty,
+                unitPrice,
+                bucket: "extra"
+              }));
             }
           }
         });
       }
 
-      const totalQty = packageQty + extraQty;
-      currentTotalPrice = totalPrice;
       currentSaleRecorded = false;
-
-      const btnRecord = document.getElementById("btn-record-sale");
-      btnRecord.disabled = false;
-      btnRecord.innerText = "Rekod Jualan Ini";
       document.getElementById("record-status").innerText = "";
-
-      if (totalQty === 0) {
-        listEl.innerHTML = "<li>Tiada barang dipilih.</li>";
-      }
-
-      document.getElementById("out-total-qty").innerText = totalQty;
-      document.getElementById("out-package-qty").innerText = packageQty;
-      document.getElementById("out-extra-qty").innerText = extraQty;
-      document.getElementById("out-total-price").innerText = totalPrice.toFixed(2);
-
       document.getElementById("cash-received").value = "";
-      calculateChange();
+
+      resetPostAddPanel();
+      renderOrderSummary();
 
       document.getElementById("screen-form").classList.add("hidden");
       document.getElementById("screen-output").classList.remove("hidden");
