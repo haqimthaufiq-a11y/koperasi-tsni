@@ -807,6 +807,17 @@
       color: #374151;
     }
 
+    .set-breakdown-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 8px 0;
+      font-size: 0.87rem;
+      color: #14532d;
+      line-height: 1.5;
+    }
+
     .total-highlight {
       font-size: 1.38rem !important;
       font-weight: 800;
@@ -946,22 +957,23 @@
     }
 
     .output-group-divider {
-      display: block !important;
-      padding: 12px 0 6px 0 !important;
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px 8px 12px !important;
       margin-top: 6px;
       border-top: 2px solid #93c5fd !important;
       border-bottom: 1px solid #dbeafe !important;
-      background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
       margin-left: -12px;
       margin-right: -12px;
-      padding-left: 12px !important;
-      padding-right: 12px !important;
     }
 
     .output-group-divider.first-group {
       margin-top: 0;
       border-top: none !important;
-      padding-top: 8px !important;
+      padding-top: 9px !important;
     }
 
     .output-group-label {
@@ -970,6 +982,17 @@
       color: var(--primary);
       letter-spacing: 0.02em;
       text-transform: uppercase;
+    }
+
+    .output-group-subtotal {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-green);
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .output-list li {
@@ -1244,6 +1267,7 @@
         Pakej / Pakaian: <strong><span id="out-package-qty">0</span></strong> unit |
         Tambahan Lain: <strong><span id="out-extra-qty">0</span></strong> unit
       </p>
+      <div id="out-set-breakdown" class="set-breakdown-box hidden"></div>
       <p class="total-highlight">Jumlah Harga: RM <span id="out-total-price">0.00</span></p>
     </div>
 
@@ -2030,6 +2054,7 @@
       let packageQty = 0;
       let extraQty = 0;
       let totalPrice = 0;
+      const groupTotals = new Map();
 
       orderLines.forEach(line => {
         const subTotal = line.unitPrice * line.qty;
@@ -2039,6 +2064,7 @@
         } else {
           packageQty += line.qty;
         }
+        groupTotals.set(line.groupName, (groupTotals.get(line.groupName) || 0) + subTotal);
       });
 
       const totalQty = packageQty + extraQty;
@@ -2050,21 +2076,39 @@
       document.getElementById("out-extra-qty").innerText = extraQty;
       document.getElementById("out-total-price").innerText = totalPrice.toFixed(2);
 
+      const breakdownEl = document.getElementById("out-set-breakdown");
+      if (groupTotals.size > 1) {
+        const parts = Array.from(groupTotals.entries()).map(([gName, gSum]) =>
+          `<strong>${escapeHtml(gName)}:</strong> RM ${gSum.toFixed(2)}`
+        );
+        const formulaText = Array.from(groupTotals.values())
+          .map(v => `RM ${v.toFixed(2)}`)
+          .join(" + ");
+        breakdownEl.innerHTML = `${parts.join(" &nbsp;|&nbsp; ")}<br><span style="font-size:0.82rem; color:#166534;">Kiraan: ${formulaText} = <strong>RM ${totalPrice.toFixed(2)}</strong></span>`;
+        breakdownEl.classList.remove("hidden");
+      } else {
+        breakdownEl.innerHTML = "";
+        breakdownEl.classList.add("hidden");
+      }
+
       const listEl = document.getElementById("out-list");
       listEl.innerHTML = "";
 
       if (orderLines.length === 0) {
         listEl.innerHTML = "<li>Tiada barang dipilih.</li>";
       } else {
-        const distinctGroups = new Set(orderLines.map(l => l.groupName));
-        const showGroupHeaders = distinctGroups.size > 1;
+        const showGroupHeaders = groupTotals.size > 1;
         let lastGroup = null;
 
         orderLines.forEach(line => {
           if (showGroupHeaders && line.groupName !== lastGroup) {
+            const gSubtotal = groupTotals.get(line.groupName) || 0;
             const dividerLi = document.createElement("li");
             dividerLi.className = `output-group-divider${lastGroup === null ? " first-group" : ""}`;
-            dividerLi.innerHTML = `<span class="output-group-label">${escapeHtml(line.groupName)}</span>`;
+            dividerLi.innerHTML = `
+              <span class="output-group-label">${escapeHtml(line.groupName)}</span>
+              <span class="output-group-subtotal">RM ${gSubtotal.toFixed(2)}</span>
+            `;
             listEl.appendChild(dividerLi);
             lastGroup = line.groupName;
           }
