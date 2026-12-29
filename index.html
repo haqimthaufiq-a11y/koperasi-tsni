@@ -306,6 +306,143 @@
       margin: 0 0 10px 0;
     }
 
+    .catalog-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .catalog-input, .catalog-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .catalog-full {
+      grid-column: 1 / -1;
+    }
+
+    .catalog-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn-catalog-save {
+      flex: 1;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-catalog-cancel {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-catalog-restore {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid var(--border-mid);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .catalog-feedback {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #15803d;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .catalog-item-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .catalog-item-row {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .catalog-item-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .catalog-item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .catalog-item-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .catalog-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-item-edit {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-item-del {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .sold-table {
       width: 100%;
       border-collapse: collapse;
@@ -483,7 +620,7 @@
       background: #fff;
     }
 
-    .search-input:focus, .cash-input:focus, .size-select:focus, .dual-select:focus {
+    .search-input:focus, .cash-input:focus, .size-select:focus, .dual-select:focus, .catalog-input:focus, .catalog-select:focus {
       outline: none;
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
@@ -1153,15 +1290,80 @@
         <span>Kutipan Terkumpul: <strong>RM <span id="log-total">0.00</span></strong></span>
       </div>
       <div class="session-log-note">
-        Ringkasan barang terjual &amp; reset log ada di dalam <strong>Settings</strong>.
+        Urus barang, ringkasan terjual &amp; reset log ada di dalam <strong>Settings</strong>.
       </div>
     </div>
   </div>
 
-  <!-- SKRIN SETTINGS: RINGKASAN BARANG TERJUAL & RESET LOG -->
+  <!-- SKRIN SETTINGS: URUS BARANG, RINGKASAN BARANG TERJUAL & RESET LOG -->
   <div class="container hidden" id="screen-settings">
     <div class="top-bar">
       <h2>Settings Kaunter</h2>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-card-title">Urus Barang Mengikut Tingkatan (Admin)</div>
+      <p class="settings-desc">
+        Tambah buku/item baharu, tukar nama atau harga, atau keluarkan item yang tak dipakai terus dari sini.
+      </p>
+
+      <label for="admin-tingkatan-select" class="dual-picker-label">Pilih Tingkatan</label>
+      <select id="admin-tingkatan-select" class="catalog-select" onchange="onAdminTingkatanChange()">
+        <option value="1">Tingkatan 1</option>
+        <option value="2">Tingkatan 2</option>
+        <option value="3">Tingkatan 3</option>
+        <option value="4">Tingkatan 4</option>
+        <option value="5">Tingkatan 5</option>
+      </select>
+
+      <div class="catalog-form-grid">
+        <div class="catalog-full">
+          <label for="admin-item-name" class="dual-picker-label" id="admin-form-heading">Tambah Barang Baharu</label>
+          <input type="text" id="admin-item-name" class="catalog-input" placeholder="Nama barang / buku baharu">
+        </div>
+
+        <div>
+          <label for="admin-item-type" class="dual-picker-label">Jenis Barang</label>
+          <select id="admin-item-type" class="catalog-select" onchange="toggleAdminPriceFields()">
+            <option value="normal">Buku / Alat (1 Harga)</option>
+            <option value="pakaian">Pakaian / Baju (Ikut Saiz)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="admin-item-qty" class="dual-picker-label">Kuantiti Lalai</label>
+          <input type="number" id="admin-item-qty" class="catalog-input" min="1" value="1">
+        </div>
+
+        <div id="admin-normal-price-wrap">
+          <label for="admin-item-price" class="dual-picker-label">Harga Seunit (RM)</label>
+          <input type="number" id="admin-item-price" class="catalog-input" step="0.10" min="0" placeholder="cth: 4.50">
+        </div>
+
+        <div id="admin-pakaian-price-wrap" class="hidden">
+          <label class="dual-picker-label">Harga Saiz (RM)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="admin-price-small" class="catalog-input" step="0.10" min="0" placeholder="XS-XL">
+            <input type="number" id="admin-price-large" class="catalog-input" step="0.10" min="0" placeholder="2XL+">
+          </div>
+        </div>
+
+        <div class="catalog-full">
+          <label for="admin-item-category" class="dual-picker-label">Kategori / Tajuk Bahagian</label>
+          <input type="text" id="admin-item-category" class="catalog-input" placeholder="cth: Buku & Alatan Sekolah">
+        </div>
+      </div>
+
+      <div class="catalog-btn-row">
+        <button type="button" id="btn-save-admin-item" class="btn-catalog-save" onclick="saveAdminItem()">+ Tambah ke Set</button>
+        <button type="button" id="btn-cancel-admin-edit" class="btn-catalog-cancel hidden" onclick="resetAdminForm()">Batal Edit</button>
+      </div>
+
+      <div id="admin-catalog-feedback" class="catalog-feedback"></div>
+
+      <div id="admin-items-list" class="catalog-item-list"></div>
+
+      <button type="button" class="btn-catalog-restore" onclick="restoreDefaultCatalog()">Pulihkan Senarai Lalai Tingkatan Ini</button>
     </div>
 
     <div class="settings-card">
@@ -1376,7 +1578,7 @@
       `;
     }
 
-    const setsByTingkatan = {
+    const defaultSetsByTingkatan = {
       1: [
         { id: 1, name: "Buku Garis Satu", defaultQty: 5, price: 1.20, type: "normal", category: "Buku & Alatan Sekolah" },
         { id: 2, name: "Buku Petak", defaultQty: 4, price: 1.20, type: "normal", category: "Buku & Alatan Sekolah" },
@@ -1471,6 +1673,10 @@
     ];
 
     const STORAGE_KEY = "koperasi_tsni_session_log_v1";
+    const CATALOG_STORAGE_KEY = "koperasi_tsni_custom_catalog_v1";
+
+    let setsByTingkatan = loadCustomCatalog();
+    let editingAdminItemId = null;
 
     let selectionMode = "single";
     let activeSlots = [1];
@@ -1482,6 +1688,238 @@
     let currentTotalPrice = 0;
     let currentSaleRecorded = false;
     let sessionLog = loadSessionLog();
+
+    function cloneDefaultCatalog() {
+      const copy = {};
+      Object.keys(defaultSetsByTingkatan).forEach(t => {
+        copy[t] = defaultSetsByTingkatan[t].map(item => ({ ...item }));
+      });
+      return copy;
+    }
+
+    function loadCustomCatalog() {
+      const base = cloneDefaultCatalog();
+      try {
+        const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            [1, 2, 3, 4, 5].forEach(t => {
+              if (Array.isArray(parsed[t])) {
+                base[t] = parsed[t].map(item => ({ ...item }));
+              }
+            });
+          }
+        }
+      } catch (err) {}
+      return base;
+    }
+
+    function saveCustomCatalog() {
+      try {
+        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(setsByTingkatan));
+      } catch (err) {}
+    }
+
+    function getAdminSelectedTingkatan() {
+      return parseInt(document.getElementById("admin-tingkatan-select").value, 10) || 1;
+    }
+
+    function toggleAdminPriceFields() {
+      const typeVal = document.getElementById("admin-item-type").value;
+      const isPakaian = typeVal === "pakaian";
+      document.getElementById("admin-normal-price-wrap").classList.toggle("hidden", isPakaian);
+      document.getElementById("admin-pakaian-price-wrap").classList.toggle("hidden", !isPakaian);
+    }
+
+    function resetAdminForm() {
+      editingAdminItemId = null;
+      const t = getAdminSelectedTingkatan();
+      document.getElementById("admin-form-heading").innerText = "Tambah Barang Baharu";
+      document.getElementById("admin-item-name").value = "";
+      document.getElementById("admin-item-type").value = "normal";
+      document.getElementById("admin-item-qty").value = "1";
+      document.getElementById("admin-item-price").value = "";
+      document.getElementById("admin-price-small").value = "";
+      document.getElementById("admin-price-large").value = "";
+      document.getElementById("admin-item-category").value = t === 1
+        ? "Buku & Alatan Sekolah"
+        : `Senarai Pakej Tingkatan ${t}`;
+      document.getElementById("btn-save-admin-item").innerText = "+ Tambah ke Set";
+      document.getElementById("btn-cancel-admin-edit").classList.add("hidden");
+      toggleAdminPriceFields();
+    }
+
+    function onAdminTingkatanChange() {
+      resetAdminForm();
+      document.getElementById("admin-catalog-feedback").innerText = "";
+      renderAdminCatalogList();
+    }
+
+    function renderAdminCatalogList() {
+      const t = getAdminSelectedTingkatan();
+      const items = setsByTingkatan[t] || [];
+      const listEl = document.getElementById("admin-items-list");
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="subtitle" style="margin:8px 0;">Tiada barang dalam set Tingkatan ${t}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const priceInfo = item.type === "pakaian"
+          ? `Pakaian: RM ${Number(item.priceSmall || 0).toFixed(2)} / RM ${Number(item.priceLarge || 0).toFixed(2)}`
+          : `RM ${Number(item.price || 0).toFixed(2)} seunit`;
+
+        return `
+          <div class="catalog-item-row">
+            <div class="catalog-item-meta">
+              <div class="catalog-item-title">${idx + 1}. ${escapeHtml(item.name)}</div>
+              <div class="catalog-item-sub">${priceInfo} • Qty lalai: ${item.defaultQty || 1} • ${escapeHtml(item.category || "")}</div>
+            </div>
+            <div class="catalog-item-actions">
+              <button type="button" class="btn-item-edit" onclick="startEditAdminItem(${item.id})">Edit</button>
+              <button type="button" class="btn-item-del" onclick="deleteAdminItem(${item.id})">Buang</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startEditAdminItem(itemId) {
+      const t = getAdminSelectedTingkatan();
+      const items = setsByTingkatan[t] || [];
+      const item = items.find(x => String(x.id) === String(itemId));
+      if (!item) return;
+
+      editingAdminItemId = item.id;
+      document.getElementById("admin-form-heading").innerText = `Edit Barang: ${item.name}`;
+      document.getElementById("admin-item-name").value = item.name || "";
+      document.getElementById("admin-item-type").value = item.type === "pakaian" ? "pakaian" : "normal";
+      document.getElementById("admin-item-qty").value = item.defaultQty || 1;
+      document.getElementById("admin-item-category").value = item.category || "";
+
+      if (item.type === "pakaian") {
+        document.getElementById("admin-price-small").value = Number(item.priceSmall || 0).toFixed(2);
+        document.getElementById("admin-price-large").value = Number(item.priceLarge || 0).toFixed(2);
+        document.getElementById("admin-item-price").value = "";
+      } else {
+        document.getElementById("admin-item-price").value = Number(item.price || 0).toFixed(2);
+        document.getElementById("admin-price-small").value = "";
+        document.getElementById("admin-price-large").value = "";
+      }
+
+      document.getElementById("btn-save-admin-item").innerText = "Simpan Perubahan";
+      document.getElementById("btn-cancel-admin-edit").classList.remove("hidden");
+      document.getElementById("admin-catalog-feedback").innerText = "";
+      toggleAdminPriceFields();
+    }
+
+    function saveAdminItem() {
+      const feedbackEl = document.getElementById("admin-catalog-feedback");
+      feedbackEl.style.color = "#dc2626";
+      feedbackEl.innerText = "";
+
+      const t = getAdminSelectedTingkatan();
+      if (!setsByTingkatan[t]) setsByTingkatan[t] = [];
+
+      const name = document.getElementById("admin-item-name").value.trim();
+      const type = document.getElementById("admin-item-type").value === "pakaian" ? "pakaian" : "normal";
+      const defaultQty = parseInt(document.getElementById("admin-item-qty").value, 10) || 0;
+      const category = document.getElementById("admin-item-category").value.trim() || (
+        t === 1 ? "Buku & Alatan Sekolah" : `Senarai Pakej Tingkatan ${t}`
+      );
+
+      if (!name) {
+        feedbackEl.innerText = "Sila masukkan nama barang / buku.";
+        return;
+      }
+      if (defaultQty < 1) {
+        feedbackEl.innerText = "Kuantiti lalai sekurang-kurangnya 1.";
+        return;
+      }
+
+      let itemPayload = {
+        name,
+        defaultQty,
+        type,
+        category
+      };
+
+      if (type === "pakaian") {
+        const pSmall = parseFloat(document.getElementById("admin-price-small").value);
+        const pLarge = parseFloat(document.getElementById("admin-price-large").value);
+        if (isNaN(pSmall) || pSmall < 0 || isNaN(pLarge) || pLarge < 0) {
+          feedbackEl.innerText = "Sila masukkan harga XS-XL dan 2XL+ dengan betul.";
+          return;
+        }
+        itemPayload.priceSmall = pSmall;
+        itemPayload.priceLarge = pLarge;
+      } else {
+        const price = parseFloat(document.getElementById("admin-item-price").value);
+        if (isNaN(price) || price < 0) {
+          feedbackEl.innerText = "Sila masukkan harga seunit (RM) dengan betul.";
+          return;
+        }
+        itemPayload.price = price;
+      }
+
+      if (editingAdminItemId !== null) {
+        const idx = setsByTingkatan[t].findIndex(x => String(x.id) === String(editingAdminItemId));
+        if (idx !== -1) {
+          setsByTingkatan[t][idx] = {
+            ...setsByTingkatan[t][idx],
+            ...itemPayload
+          };
+        }
+        feedbackEl.style.color = "#15803d";
+        feedbackEl.innerText = `Kemaskini "${name}" berjaya disimpan.`;
+      } else {
+        const maxId = setsByTingkatan[t].reduce((max, x) => Math.max(max, Number(x.id) || 0), 0);
+        setsByTingkatan[t].push({
+          id: maxId + 1,
+          ...itemPayload
+        });
+        feedbackEl.style.color = "#15803d";
+        feedbackEl.innerText = `"${name}" ditambah ke Tingkatan ${t}.`;
+      }
+
+      saveCustomCatalog();
+      renderAdminCatalogList();
+      resetAdminForm();
+    }
+
+    function deleteAdminItem(itemId) {
+      const t = getAdminSelectedTingkatan();
+      const items = setsByTingkatan[t] || [];
+      const target = items.find(x => String(x.id) === String(itemId));
+      setsByTingkatan[t] = items.filter(x => String(x.id) !== String(itemId));
+
+      if (String(editingAdminItemId) === String(itemId)) {
+        resetAdminForm();
+      }
+
+      saveCustomCatalog();
+      renderAdminCatalogList();
+
+      const feedbackEl = document.getElementById("admin-catalog-feedback");
+      feedbackEl.style.color = "#15803d";
+      feedbackEl.innerText = target
+        ? `"${target.name}" dikeluarkan daripada Tingkatan ${t}.`
+        : "Barang dikeluarkan.";
+    }
+
+    function restoreDefaultCatalog() {
+      const t = getAdminSelectedTingkatan();
+      setsByTingkatan[t] = (defaultSetsByTingkatan[t] || []).map(item => ({ ...item }));
+      saveCustomCatalog();
+      resetAdminForm();
+      renderAdminCatalogList();
+
+      const feedbackEl = document.getElementById("admin-catalog-feedback");
+      feedbackEl.style.color = "#15803d";
+      feedbackEl.innerText = `Senarai lalai Tingkatan ${t} telah dipulihkan.`;
+    }
 
     function loadSessionLog() {
       try {
@@ -1554,6 +1992,9 @@
       document.getElementById("screen-form").classList.add("hidden");
       document.getElementById("screen-output").classList.add("hidden");
       document.getElementById("screen-settings").classList.remove("hidden");
+      resetAdminForm();
+      document.getElementById("admin-catalog-feedback").innerText = "";
+      renderAdminCatalogList();
       renderSoldSummary();
       window.scrollTo(0, 0);
     }
@@ -1716,8 +2157,8 @@
         }
 
         const priceText = item.type === "pakaian"
-          ? `XS - XL: RM ${item.priceSmall.toFixed(2)} | 2XL ke atas: RM ${item.priceLarge.toFixed(2)}`
-          : `RM ${item.price.toFixed(2)} seunit`;
+          ? `XS - XL: RM ${Number(item.priceSmall || 0).toFixed(2)} | 2XL ke atas: RM ${Number(item.priceLarge || 0).toFixed(2)}`
+          : `RM ${Number(item.price || 0).toFixed(2)} seunit`;
 
         const sizeOptionsHtml = item.type === "pakaian"
           ? sizesList.map(sz => {
