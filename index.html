@@ -1066,17 +1066,38 @@
       color: var(--text-main);
     }
 
-    .btn-download-pdf {
-      width: 100%;
-      padding: 10px 14px;
+    .receipt-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-view-pdf {
+      flex: 1.15;
+      padding: 10px 12px;
       border: none;
       border-radius: 9px;
       background: linear-gradient(135deg, var(--primary) 0%, var(--accent-blue) 100%);
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .btn-download-pdf {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-download-pdf:hover {
+      background: var(--primary-light);
     }
 
     .receipt-status {
@@ -1576,9 +1597,12 @@
       <p class="receipt-box-sub">Isi nama pelajar &amp; kelas jika diminta (boleh dikosongkan).</p>
       <div class="receipt-fields-grid">
         <input type="text" id="receipt-student-name" class="receipt-input" placeholder="Nama pelajar (pilihan)">
-        <input type="text" id="receipt-student-class" class="receipt-input" placeholder="Kelas (cth: 1 Amanah)">
+        <input type="text" id="receipt-student-class" class="receipt-input" placeholder="Kelas (cth: 5 UM)">
       </div>
-      <button type="button" class="btn-download-pdf" onclick="downloadReceiptPDF()">Muat Turun Resit (PDF)</button>
+      <div class="receipt-btn-row">
+        <button type="button" class="btn-view-pdf" onclick="handleReceiptPDF('view')">Lihat Resit (PDF)</button>
+        <button type="button" class="btn-download-pdf" onclick="handleReceiptPDF('download')">Muat Turun</button>
+      </div>
       <div id="receipt-status" class="receipt-status"></div>
     </div>
 
@@ -2766,22 +2790,10 @@
       calculateChange();
     }
 
-    function downloadReceiptPDF() {
-      const statusEl = document.getElementById("receipt-status");
-      statusEl.style.color = "var(--primary)";
-      statusEl.innerText = "";
-
-      if (orderLines.length === 0 || currentTotalPrice <= 0) {
-        statusEl.style.color = "#dc2626";
-        statusEl.innerText = "Tiada barang dalam ringkasan untuk dijana resit.";
-        return;
-      }
-
+    function buildReceiptDocument() {
       const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
       if (!jspdfLib) {
-        statusEl.style.color = "#dc2626";
-        statusEl.innerText = "Pustaka PDF tidak dapat dimuatkan (semak sambungan internet).";
-        return;
+        return { error: "Pustaka PDF tidak dapat dimuatkan (semak sambungan internet)." };
       }
 
       const studentName = document.getElementById("receipt-student-name").value.trim();
@@ -2919,6 +2931,47 @@
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "") || "pelanggan";
       const fileName = `resit-koperasi-${cleanSlug}-${Date.now()}.pdf`;
+
+      return { doc, fileName };
+    }
+
+    function handleReceiptPDF(action) {
+      const statusEl = document.getElementById("receipt-status");
+      statusEl.style.color = "var(--primary)";
+      statusEl.innerText = "";
+
+      if (orderLines.length === 0 || currentTotalPrice <= 0) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "Tiada barang dalam ringkasan untuk dijana resit.";
+        return;
+      }
+
+      const built = buildReceiptDocument();
+      if (built.error) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = built.error;
+        return;
+      }
+
+      const { doc, fileName } = built;
+
+      if (action === "view") {
+        const blobUrl = doc.output("bloburl");
+        const openedWin = window.open(blobUrl, "_blank", "noopener");
+        if (openedWin) {
+          statusEl.style.color = "#15803d";
+          statusEl.innerText = "Resit PDF dibuka pada paparan/tab baharu.";
+        } else {
+          // Fallback kalau pop-up disekat pelayar: muat turun terus supaya fail tidak hilang
+          doc.save(fileName);
+          statusEl.style.color = "#b45309";
+          statusEl.innerText = `Tab baharu disekat pelayar. Fail dimuat turun: ${fileName}`;
+        }
+        setTimeout(() => {
+          try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+        }, 60000);
+        return;
+      }
 
       doc.save(fileName);
       statusEl.style.color = "#15803d";
