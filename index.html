@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sistem Beli Barang Sekolah</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-page: #eef2f7;
@@ -624,7 +625,7 @@
       background: #fff;
     }
 
-    .search-input:focus, .cash-input:focus, .size-select:focus, .dual-select:focus, .catalog-input:focus, .catalog-select:focus {
+    .search-input:focus, .cash-input:focus, .size-select:focus, .dual-select:focus, .catalog-input:focus, .catalog-select:focus, .receipt-input:focus {
       outline: none;
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
@@ -1024,6 +1025,67 @@
 
     .change-warning {
       color: #dc2626;
+    }
+
+    /* Kotak Resit PDF (Pilihan) */
+    .receipt-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-mid);
+      border-radius: 13px;
+      padding: 13px;
+      margin-bottom: 16px;
+    }
+
+    .receipt-box-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .receipt-box-sub {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      margin: 0 0 10px 0;
+    }
+
+    .receipt-fields-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .btn-download-pdf {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-blue) 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .receipt-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 7px;
+      text-align: center;
+      min-height: 16px;
     }
 
     /* Panel Tambah Barang Terus di Ringkasan */
@@ -1506,6 +1568,18 @@
         <button type="button" class="btn-preset" onclick="addCash(100)">+RM100</button>
       </div>
       <div class="change-result" id="change-result">Baki: RM 0.00</div>
+    </div>
+
+    <!-- Resit PDF (Pilihan) -->
+    <div class="receipt-box">
+      <div class="receipt-box-title">Resit PDF (Pilihan)</div>
+      <p class="receipt-box-sub">Isi nama pelajar &amp; kelas jika diminta (boleh dikosongkan).</p>
+      <div class="receipt-fields-grid">
+        <input type="text" id="receipt-student-name" class="receipt-input" placeholder="Nama pelajar (pilihan)">
+        <input type="text" id="receipt-student-class" class="receipt-input" placeholder="Kelas (cth: 1 Amanah)">
+      </div>
+      <button type="button" class="btn-download-pdf" onclick="downloadReceiptPDF()">Muat Turun Resit (PDF)</button>
+      <div id="receipt-status" class="receipt-status"></div>
     </div>
 
     <!-- Tambah Barang Terus di Ringkasan -->
@@ -2692,6 +2766,165 @@
       calculateChange();
     }
 
+    function downloadReceiptPDF() {
+      const statusEl = document.getElementById("receipt-status");
+      statusEl.style.color = "var(--primary)";
+      statusEl.innerText = "";
+
+      if (orderLines.length === 0 || currentTotalPrice <= 0) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "Tiada barang dalam ringkasan untuk dijana resit.";
+        return;
+      }
+
+      const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+      if (!jspdfLib) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "Pustaka PDF tidak dapat dimuatkan (semak sambungan internet).";
+        return;
+      }
+
+      const studentName = document.getElementById("receipt-student-name").value.trim();
+      const studentClass = document.getElementById("receipt-student-class").value.trim();
+      const cashVal = parseFloat(document.getElementById("cash-received").value);
+      const hasCash = !isNaN(cashVal) && cashVal > 0;
+      const changeVal = hasCash ? (cashVal - currentTotalPrice) : 0;
+
+      const doc = new jspdfLib({ unit: "mm", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+      let y = 18;
+
+      function ensureSpace(neededMm) {
+        if (y + neededMm > pageHeight - 16) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      // Kepala Resit
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(30, 58, 138);
+      doc.text("RESIT PEMBELIAN KOPERASI SEKOLAH", pageWidth / 2, y, { align: "center" });
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Koperasi SMK Tun Syed Nasir Ismail", pageWidth / 2, y, { align: "center" });
+      y += 6;
+
+      const nowStr = new Date().toLocaleString("ms-MY");
+      doc.setFontSize(9);
+      doc.text(`Tarikh / Masa: ${nowStr}`, margin, y);
+      doc.text(`Mod: ${getTingkatanSummaryBadge()}`, pageWidth - margin, y, { align: "right" });
+      y += 5;
+
+      // Maklumat Pelajar (Pilihan)
+      if (studentName || studentClass) {
+        const infoParts = [];
+        if (studentName) infoParts.push(`Nama Pelajar: ${studentName}`);
+        if (studentClass) infoParts.push(`Kelas: ${studentClass}`);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        const wrappedInfo = doc.splitTextToSize(infoParts.join("   |   "), contentWidth);
+        doc.text(wrappedInfo, margin, y);
+        y += wrappedInfo.length * 4.8 + 1;
+      }
+
+      doc.setDrawColor(203, 213, 225);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 6;
+
+      // Kumpulan Item (1 Resit Gabungan untuk 1 Set atau 2 Set)
+      const grouped = new Map();
+      let totalQty = 0;
+
+      orderLines.forEach(line => {
+        totalQty += line.qty;
+        if (!grouped.has(line.groupName)) {
+          grouped.set(line.groupName, { lines: [], subtotal: 0 });
+        }
+        const g = grouped.get(line.groupName);
+        const lineSub = line.unitPrice * line.qty;
+        g.lines.push({ ...line, lineSub });
+        g.subtotal += lineSub;
+      });
+
+      grouped.forEach((groupData, groupName) => {
+        ensureSpace(14);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 58, 138);
+        doc.text(`${groupName} (RM ${groupData.subtotal.toFixed(2)})`, margin, y);
+        y += 5;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(15, 23, 42);
+
+        groupData.lines.forEach(item => {
+          const leftLabel = `${item.displayName} (${item.qty} x RM ${item.unitPrice.toFixed(2)})`;
+          const wrappedName = doc.splitTextToSize(leftLabel, contentWidth - 28);
+          ensureSpace(wrappedName.length * 4.5 + 2);
+
+          doc.text(wrappedName, margin + 2, y);
+          doc.text(`RM ${item.lineSub.toFixed(2)}`, pageWidth - margin, y, { align: "right" });
+          y += wrappedName.length * 4.5 + 1.5;
+        });
+
+        y += 2;
+      });
+
+      ensureSpace(26);
+      doc.setDrawColor(203, 213, 225);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text(`Jumlah Unit: ${totalQty} unit`, margin, y);
+      y += 5.5;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11.5);
+      doc.setTextColor(21, 128, 61);
+      doc.text(`JUMLAH KESELURUHAN: RM ${currentTotalPrice.toFixed(2)}`, pageWidth - margin, y, { align: "right" });
+      y += 6;
+
+      if (hasCash) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        const bakiText = changeVal < 0
+          ? `Kurang: RM ${Math.abs(changeVal).toFixed(2)}`
+          : `Baki: RM ${changeVal.toFixed(2)}`;
+        doc.text(`Bayaran Diterima: RM ${cashVal.toFixed(2)}   |   ${bakiText}`, pageWidth - margin, y, { align: "right" });
+        y += 6;
+      }
+
+      y += 4;
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Terima kasih kerana berurusan dengan Koperasi SMK Tun Syed Nasir Ismail.", pageWidth / 2, y, { align: "center" });
+
+      const cleanSlug = (studentName || "pelanggan")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "pelanggan";
+      const fileName = `resit-koperasi-${cleanSlug}-${Date.now()}.pdf`;
+
+      doc.save(fileName);
+      statusEl.style.color = "#15803d";
+      statusEl.innerText = `Resit PDF dimuat turun: ${fileName}`;
+    }
+
     function getQuickAddCatalog() {
       const list = [];
       const seenKeys = new Set();
@@ -3024,6 +3257,9 @@
 
       currentSaleRecorded = false;
       document.getElementById("record-status").innerText = "";
+      document.getElementById("receipt-status").innerText = "";
+      document.getElementById("receipt-student-name").value = "";
+      document.getElementById("receipt-student-class").value = "";
       document.getElementById("cash-received").value = "";
 
       resetPostAddPanel();
